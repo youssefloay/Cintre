@@ -19,7 +19,7 @@ test('Vérification e-mail et pages publiques',async()=>{let p=await request('re
 
 test('Profil privé : validation, modification et consentement',async()=>{let p=await request('register','POST',{email:'profile@example.test',name:'Camille',password:'LongSecure2026!',confirmPassword:'LongSecure2026!',consent:'on'});assert.equal(p.status,400);p=await request('register','POST',{email:'profile@example.test',name:'Camille',lastName:'Test',password:'LongSecure2026!',confirmPassword:'LongSecure2026!',consent:'on',phone:'0612345678'});assert.equal(p.status,200);assert.equal(p.data.profile.lastName,'Test');assert.equal(p.data.prefs._profile,undefined);let q=await request('account/profile','POST',{name:'Camille',lastName:'Nouveau',phone:'',city:'Montpellier'},p.cookie);assert.equal(q.status,200);assert.equal(q.data.profile.lastName,'Nouveau');let pref=await request('preferences','POST',{theme:'dark'},p.cookie);assert.equal(pref.data._profile,undefined);assert.equal((await request('me','GET',null,p.cookie)).data.profile.lastName,'Nouveau')});
 test('Livraison à 5 € sans minimum, groupe et retrait QR isolés',async()=>{
- const client=await login('client'),shop=await login('boutique2'),other=await login('boutique1');
+ const client=await login('client'),shop=await login('boutique2'),other=await login('boutique1'),admin=await login('admin');
  const a=await request('shop/items','POST',{title:'Petit accessoire livraison',category:'Accessoires',size:'U',price:1,photos:[]},shop);const b=await request('shop/items','POST',{title:'Petit article groupé',category:'Accessoires',size:'U',price:2,photos:[]},shop);
  assert.equal(a.status,200);assert.equal(b.status,200);
  const details={fulfillment:'delivery',deliveryRecipient:'Camille Test',deliveryPhone:'0612345678',deliveryStreet:'12 rue Exemple',deliveryPostcode:'34000',deliveryCity:'Montpellier'};
@@ -29,11 +29,11 @@ test('Livraison à 5 € sans minimum, groupe et retrait QR isolés',async()=>{
  const order=await request('reserve','POST',{ids:[a.data.id,b.data.id],...details},client);assert.equal(order.status,200);assert.equal(order.data.reduce((sum,r)=>sum+r.delivery_fee,0),500);assert.equal(order.data.reduce((sum,r)=>sum+r.amount+r.delivery_fee,0),800);assert.ok(order.data.every(r=>r.fulfillment==='delivery'&&r.delivery_status==='pending'));let group=order.data[0].delivery_group;
  assert.equal((await request('shop/collect','POST',{code:order.data[0].code},shop)).status,400);
  assert.equal((await request('shop/delivery','POST',{group,action:'accept'},other)).status,404);
- assert.equal((await request('shop/delivery','POST',{group,action:'dispatch'},shop)).status,400);
+ assert.equal((await request('shop/delivery','POST',{group,action:'dispatch'},shop)).status,403);assert.equal((await request('admin/deliveries','GET',null,client)).status,403);assert.ok((await request('admin/deliveries','GET',null,admin)).data.some(r=>r.delivery_group===group));assert.ok((await request('notifications','GET',null,admin)).data.some(n=>n.title==='Nouvelle livraison à organiser'));
  assert.equal((await request('shop/delivery','POST',{group,action:'accept'},shop)).status,200);
- assert.equal((await request('shop/delivery','POST',{group,action:'dispatch'},shop)).status,200);
+ assert.equal((await request('admin/delivery','POST',{group,action:'dispatch'},admin)).status,200);
  assert.equal((await request('reservation-action','POST',{id:order.data[0].id,action:'cancel'},client)).status,400);
- assert.equal((await request('shop/delivery','POST',{group,action:'deliver'},shop)).status,200);
+ assert.equal((await request('admin/delivery','POST',{group,action:'deliver'},admin)).status,200);
  assert.equal((await request('item/'+a.data.id)).data.status,'sold');
  assert.equal((await request('item/'+b.data.id)).data.status,'sold');
  assert.equal((await request('item/'+a.data.id)).data.delivery_details,undefined);
