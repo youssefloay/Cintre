@@ -1,1 +1,18 @@
-{"name":"cintre","version":"0.2.0","private":true,"type":"module","engines":{"node":">=22.13"},"scripts":{"dev":"DEMO=1 node server.mjs","start":"node server.mjs","test":"node --test test.mjs","ios:open":"open ios/Cintre.xcodeproj"}}
+{
+  "name": "cintre",
+  "version": "0.2.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "DEMO=1 node server.mjs",
+    "start": "node server.mjs",
+    "test": "node --test test.mjs",
+    "ios:open": "open ios/Cintre.xcodeproj"
+  },
+  "dependencies": {
+    "pg": "^8.16.3"
+  }
+}

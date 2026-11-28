@@ -1,6 +1,19 @@
-# Cintre — v0.2.0, pilote MVP + fonctionnalités V2
+# Cintre — v0.2.1, pilote MVP + fonctionnalités V2
 
 Marketplace locale de friperies à Montpellier. Design vintage moderne validé : crème, olive, terracotta et déclinaison sombre. Client, friperie, administrateur. Web, Android en PWA et projet iOS/iPadOS.
+
+## Déploiement Vercel + Supabase (v0.2.1)
+
+Le frontend public reste inchangé. Vercel sert les fichiers de `public/` et le handler serverless `api/handler.mjs` utilise PostgreSQL. Le serveur SQLite d'origine est conservé uniquement pour les tests et le mode démo local.
+
+1. Dans Supabase > SQL Editor, exécuter `supabase/schema.sql` une fois. Le fichier crée les tables privées avec RLS, retire les accès directs anon/authenticated et crée le bucket public des photos d'annonces. Aucune donnée démo ou ancienne base SQLite n'est importée.
+2. Dans Supabase > Connect, choisir **Transaction pooler** (port 6543). Copier l'URL de connexion, renseigner le mot de passe de la base, encoder les caractères spéciaux du mot de passe dans l'URL, et ajouter `?sslmode=require` si absent.
+3. Dans Vercel > Settings > Environment Variables, configurer `DATABASE_URL`, `SUPABASE_URL` (URL du projet), `SUPABASE_SERVICE_ROLE_KEY` (clé service_role legacy, server-only), `PUBLIC_URL` (origine HTTPS sans slash final) et `CRON_SECRET` (aléatoire). Ne pas publier ces secrets dans Git. Optionnel : `RESEND_API_KEY`, `EMAIL_FROM`.
+4. Vercel : framework Other, root directory racine du dépôt, Node 22, build/output depuis `vercel.json`. Redéployer après ajout des variables.
+5. Créer un compte client avec une adresse dédiée admin via l'interface, puis promote ce compte depuis SQL Editor : `UPDATE public.users SET role='admin' WHERE email='adresse-admin-exacte';`. Ne jamais promouvoir un compte non contrôlé par l'équipe.
+6. Vérifier catalogue, inscription, validation boutique, upload photo, réservation, annulation et retrait. La base est initialement vide. L'authentification conserve les sessions et mots de passe hachés Cintre ; migration vers Supabase Auth/Google/Apple non incluse. Les paiements restent désactivés. Vercel Cron est quotidien sur cette configuration ; expiration opportuniste par requête, envoi des e-mails lors des mutations et cron si Resend est configuré.
+
+La version locale se lance toujours via `npm run dev`. Les tests historiques portent sur SQLite ; le handler Vercel a été vérifié localement hors connexion à PostgreSQL. La validation en conditions réelles avec Supabase est obligatoire avant le pilote commercial.
 
 ## Démarrer sur Mac, Windows ou Linux
 

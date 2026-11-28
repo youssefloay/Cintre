@@ -1,0 +1,11 @@
+{
+  "framework": null,
+  "buildCommand": "echo Cintre static frontend",
+  "outputDirectory": "public",
+  "rewrites": [
+    {"source":"/api/:path*","destination":"/api/handler?__path=:path*"},
+    {"source":"/article/:id","destination":"/index.html"},
+    {"source":"/friperie/:id","destination":"/index.html"}
+  ],
+  "crons":[{"path":"/api/maintenance","schedule":"0 8 * * *"}]
+}
