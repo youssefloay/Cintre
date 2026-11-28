@@ -1,7 +1,7 @@
 FROM node:24-alpine
 WORKDIR /app
 COPY package.json server.mjs ./
-COPY lib/profile-data.mjs ./lib/profile-data.mjs
+COPY lib/profile-data.mjs lib/delivery.mjs ./lib/
 COPY public ./public
 RUN mkdir -p /app/data && chown -R node:node /app
 USER node

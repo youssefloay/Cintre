@@ -1,0 +1,7 @@
+# Environnements Cintre
+
+- **main** : production, https://cintre-nu.vercel.app. Ne fusionner que les versions testées.
+- **dev** : branche de développement ; Vercel génère une URL Preview propre à la branche. Ne jamais y connecter la base production.
+- Pour tester le backend en ligne, créer un projet Supabase dédié aux tests, exécuter `supabase/schema.sql` et `supabase/migrations/20261128_delivery.sql`, configurer uniquement les variables Preview de la branche dev (DATABASE_URL, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, PUBLIC_URL). Les certificats Supabase sont vérifiés. Ne pas partager les clés du projet production. Pour les modifications suivantes, appliquer les migrations SQL d'abord sur dev et tester avant production.
+- Les fonctionnalités livraison, QR et comptes sont testables localement avec `npm run dev`. Le pilote de livraison ne fait pas de débit, ne réserve pas de coursier et n'est proposé que par une boutique qui active volontairement ce service. Prix fixe de 5 € par commande groupée dans une boutique, sans minimum d'achat. Adresse et téléphone sont réservés aux acteurs autorisés de la commande.
+- Tests : `npm test`, `node --test test-vercel.mjs test-qr.mjs`.

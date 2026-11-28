@@ -18,3 +18,23 @@ test('Favoris boutiques, alertes à la mise en rayon, réservations groupées et
 test('Vérification e-mail et pages publiques',async()=>{let p=await request('register','POST',{email:'verified@example.test',name:'Test',lastName:'Client',password:'LongSecure2026!',confirmPassword:'LongSecure2026!',consent:'on',role:'client'});assert.equal(p.status,200);let mail=db.prepare("SELECT body FROM outbox WHERE recipient=? AND subject=? ORDER BY created DESC LIMIT 1").get('verified@example.test','Vérifie ton e-mail Cintre');assert.ok(mail);let token=mail.body.split('#verify=')[1];assert.equal((await request('verify-email','POST',{token})).status,200);assert.equal((await request('me','GET',null,p.cookie)).data.verified,true);assert.equal((await raw('/article/item-0')).status,200);assert.equal((await raw('/friperie/shop-0')).status,200)});
 
 test('Profil privé : validation, modification et consentement',async()=>{let p=await request('register','POST',{email:'profile@example.test',name:'Camille',password:'LongSecure2026!',confirmPassword:'LongSecure2026!',consent:'on'});assert.equal(p.status,400);p=await request('register','POST',{email:'profile@example.test',name:'Camille',lastName:'Test',password:'LongSecure2026!',confirmPassword:'LongSecure2026!',consent:'on',phone:'0612345678'});assert.equal(p.status,200);assert.equal(p.data.profile.lastName,'Test');assert.equal(p.data.prefs._profile,undefined);let q=await request('account/profile','POST',{name:'Camille',lastName:'Nouveau',phone:'',city:'Montpellier'},p.cookie);assert.equal(q.status,200);assert.equal(q.data.profile.lastName,'Nouveau');let pref=await request('preferences','POST',{theme:'dark'},p.cookie);assert.equal(pref.data._profile,undefined);assert.equal((await request('me','GET',null,p.cookie)).data.profile.lastName,'Nouveau')});
+test('Livraison à 5 € sans minimum, groupe et retrait QR isolés',async()=>{
+ const client=await login('client'),shop=await login('boutique2'),other=await login('boutique1');
+ const a=await request('shop/items','POST',{title:'Petit accessoire livraison',category:'Accessoires',size:'U',price:1,photos:[]},shop);const b=await request('shop/items','POST',{title:'Petit article groupé',category:'Accessoires',size:'U',price:2,photos:[]},shop);
+ assert.equal(a.status,200);assert.equal(b.status,200);
+ const details={fulfillment:'delivery',deliveryRecipient:'Camille Test',deliveryPhone:'0612345678',deliveryStreet:'12 rue Exemple',deliveryPostcode:'34000',deliveryCity:'Montpellier'};
+ assert.equal((await request('reserve','POST',{ids:[a.data.id],fulfillment:'delivery'},client)).status,400);
+ // Clean up any active demo reservations left by previous tests.
+ const old=await request('reservations','GET',null,client);for(const r of old.data.filter(x=>x.status==='active'))await request('reservation-action','POST',{id:r.id,action:'cancel'},client);
+ const order=await request('reserve','POST',{ids:[a.data.id,b.data.id],...details},client);assert.equal(order.status,200);assert.equal(order.data.reduce((sum,r)=>sum+r.delivery_fee,0),500);assert.equal(order.data.reduce((sum,r)=>sum+r.amount+r.delivery_fee,0),800);assert.ok(order.data.every(r=>r.fulfillment==='delivery'&&r.delivery_status==='pending'));let group=order.data[0].delivery_group;
+ assert.equal((await request('shop/collect','POST',{code:order.data[0].code},shop)).status,400);
+ assert.equal((await request('shop/delivery','POST',{group,action:'accept'},other)).status,404);
+ assert.equal((await request('shop/delivery','POST',{group,action:'dispatch'},shop)).status,400);
+ assert.equal((await request('shop/delivery','POST',{group,action:'accept'},shop)).status,200);
+ assert.equal((await request('shop/delivery','POST',{group,action:'dispatch'},shop)).status,200);
+ assert.equal((await request('reservation-action','POST',{id:order.data[0].id,action:'cancel'},client)).status,400);
+ assert.equal((await request('shop/delivery','POST',{group,action:'deliver'},shop)).status,200);
+ assert.equal((await request('item/'+a.data.id)).data.status,'sold');
+ assert.equal((await request('item/'+b.data.id)).data.status,'sold');
+ assert.equal((await request('item/'+a.data.id)).data.delivery_details,undefined);
+});
