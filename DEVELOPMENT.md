@@ -13,3 +13,5 @@ Les déploiements Vercel Preview de la branche dev utilisent SQLite en mémoire,
 
 ## Pilotage et preuve
 Appliquer aussi la migration supabase/migrations/20261128_operations.sql sur la base de test persistante avant toute fusion. Le livreur ne voit que ses collectes attribuées, sans accès au compte admin. Le client obtient un code de remise seulement après départ en livraison. La demande de remboursement ouvre un dossier manuel et ne déclenche aucun paiement. Les horaires sont des préférences, pas des créneaux garantis. Les promotions modifient les nouveaux prix de réservation ; vérifier les règles d'affichage des prix avant lancement. Un encart sponsor facultatif, clairement identifié, sans tracking ni interstitiel.
+
+Le service de livraison est suspendu par défaut. Administration > Livraisons > Équipe, zones et sponsors permet de l’activer ou suspendre globalement. Le retrait reste disponible ; les commandes existantes ne sont pas annulées.
