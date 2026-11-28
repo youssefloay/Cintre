@@ -105,3 +105,16 @@ dialog{margin:auto;max-width:calc(100vw - 24px);max-height:min(85dvh,calc(100dvh
  html[data-text=xlarge] .stats{grid-template-columns:1fr}
  html[data-text=xlarge] .topbar{flex-wrap:wrap;height:auto;min-height:64px;padding-block:8px}
 }
+
+/* Shopping bag */
+.cart-link{position:relative}.cart-link[aria-current=page]{background:var(--surface);color:var(--brand)}
+.cart-count{position:absolute;top:0;right:0;display:grid;place-items:center;min-width:19px;height:19px;border-radius:999px;background:var(--brand);color:var(--on-brand);border:2px solid var(--bg);font-size:11px;font-weight:750;line-height:1}
+.cart-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.cart-strip>span{display:flex;align-items:center;gap:9px}
+.cart-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}.cart-layout>*{min-width:0}.cart-items h2{margin:0}.cart-items>.row{margin-bottom:12px}
+.cart-row{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+.cart-thumb{width:76px;height:88px;object-fit:cover;border-radius:10px;background:var(--surface);display:block}.cart-placeholder{display:grid;place-items:center;color:var(--muted)}
+.cart-row h3{margin:0 0 4px;overflow-wrap:anywhere}.cart-row-info{min-width:0}.cart-row-info .badge{margin-top:6px}
+.cart-row-end{display:grid;justify-items:end;gap:4px}.cart-remove{color:var(--muted)}
+.cart-summary{display:grid;gap:14px}.cart-summary h2{margin:0}.cart-total{border-top:1px solid var(--line);padding-top:12px}.cart-empty{text-align:center}.cart-empty .empty{padding:35px 10px 15px}
+@media(max-width:780px){.cart-layout{grid-template-columns:1fr}.cart-summary{margin-top:0}.cart-strip{flex-wrap:wrap}.cart-strip>span{flex:1 1 150px}}
+@media(max-width:380px){.cart-row{grid-template-columns:60px minmax(0,1fr) auto;gap:8px}.cart-thumb{width:60px;height:74px}.cart-row-end .price{white-space:normal}.cart-strip .btn{width:100%}}
