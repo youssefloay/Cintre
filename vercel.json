@@ -3,9 +3,35 @@
   "buildCommand": "echo Cintre static frontend",
   "outputDirectory": "public",
   "rewrites": [
-    {"source":"/api/:path*","destination":"/api/handler?__path=:path*"},
-    {"source":"/article/:id","destination":"/index.html"},
-    {"source":"/friperie/:id","destination":"/index.html"}
+    {
+      "source": "/api/:path*",
+      "destination": "/api/handler?__path=:path*"
+    },
+    {
+      "source": "/article/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/friperie/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/support",
+      "destination": "/index.html"
+    }
   ],
-  "crons":[{"path":"/api/maintenance","schedule":"0 8 * * *"}]
+  "crons": [
+    {
+      "path": "/api/maintenance",
+      "schedule": "0 8 * * *"
+    }
+  ]
 }
