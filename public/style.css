@@ -125,10 +125,10 @@ dialog{margin:auto;max-width:calc(100vw - 24px);max-height:min(85dvh,calc(100dvh
 .delivery-stats{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
 @media(max-width:700px){.delivery-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sponsor-card{flex-wrap:wrap}.operations-links .btn{flex:1 1 145px}}
 
-/* Official Cintre mark, matching the app and Instagram icon. */
-.brand-mark{display:inline-block;object-fit:contain;flex:none;width:24px;height:24px;border-radius:6px;vertical-align:middle}
-.brand .brand-mark{width:36px;height:36px;border-radius:9px}
-.product-photo .placeholder .brand-mark,.detail-photo .placeholder .brand-mark{width:64px;height:64px;border-radius:16px}
-.empty .brand-mark{width:40px;height:40px;border-radius:10px;margin-bottom:10px}
-@media(max-width:700px){.brand .brand-mark{width:30px;height:30px;border-radius:8px}}
-@media(max-width:380px){.brand .brand-mark{width:26px;height:26px;border-radius:7px}}
+/* Cintre mark without background, inherits the active theme. */
+.brand-mark{display:inline-block;object-fit:contain;flex:none;width:24px;height:24px;vertical-align:middle}
+.brand .brand-mark{width:36px;height:36px}
+.product-photo .placeholder .brand-mark,.detail-photo .placeholder .brand-mark{width:64px;height:64px}
+.empty .brand-mark{width:40px;height:40px;margin-bottom:10px}
+@media(max-width:700px){.brand .brand-mark{width:30px;height:30px}}
+@media(max-width:380px){.brand .brand-mark{width:26px;height:26px}}
