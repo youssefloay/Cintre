@@ -5,7 +5,7 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const dir=mkdtempSync(join(tmpdir(),'cintre-test-'));process.env.DATA_DIR=dir;process.env.DEMO='1';process.env.CINTRE_TEST='1';
-const {server,db}=await import('./server.mjs');const handle=server.listeners('request')[0];
+const {server,db}=await import('./server.mjs');db.prepare('INSERT INTO operations_settings(key,value) VALUES(?,?)').run('delivery_enabled','true');const handle=server.listeners('request')[0];
 after(()=>{db.close();rmSync(dir,{recursive:true,force:true})});
 async function raw(path,method='GET',body,cookie=''){let result,headers={},status=200;const req={url:path,method,headers:{host:'localhost',cookie},socket:{remoteAddress:'test'},async *[Symbol.asyncIterator](){if(body)yield Buffer.from(JSON.stringify(body))}};const res={setHeader(k,v){headers[k.toLowerCase()]=v},writeHead(s,h={}){status=s;for(const [k,v] of Object.entries(h))headers[k.toLowerCase()]=v},end(d){result=d}};await handle(req,res);return {status,result,headers}}
 async function request(path,method='GET',body,cookie=''){const r=await raw('/api/'+path,method,body,cookie);return {status:r.status,data:JSON.parse(r.result),cookie:r.headers['set-cookie']?.split(';')[0]}}

@@ -132,3 +132,5 @@ dialog{margin:auto;max-width:calc(100vw - 24px);max-height:min(85dvh,calc(100dvh
 .empty .brand-mark{width:40px;height:40px;margin-bottom:10px}
 @media(max-width:700px){.brand .brand-mark{width:30px;height:30px}}
 @media(max-width:380px){.brand .brand-mark{width:26px;height:26px}}
+
+.delivery-control{margin-bottom:20px}.delivery-control h2{margin-bottom:6px}.delivery-control .fine{margin-top:12px}
