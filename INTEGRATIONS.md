@@ -18,3 +18,6 @@ Dans Vercel, ajouter VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (Secret), VAPID_SUBJECT
 
 ## Admin
 Créer un compte standard avec la vraie adresse administrateur, valider l'identité du propriétaire, puis promouvoir exactement ce compte à l'aide d'une requête SQL administrateur exécutée une fois ; ne jamais exposer un endpoint de promotion public. L'admin doit actualiser ou se reconnecter. Activer une protection renforcée et documenter les accès avant le pilote.
+
+## Google Maps
+Activer Maps JavaScript API dans le projet Google Cloud, créer une clé navigateur et restreindre la clé aux hôtes de production et de preview autorisés ainsi qu'à Maps JavaScript API. Ajouter GOOGLE_MAPS_BROWSER_KEY dans Vercel, avec une clé distincte par environnement. La clé navigateur est publique par conception, n'utiliser aucune clé serveur. Google permet une clé de démonstration pour prototyper ; la clé normalisée requiert un projet facturation. Configurer les quotas/alertes de budget avant la mise en service. Les points sont les coordonnées déjà enregistrées par les boutiques ; la recherche d'adresse et le géocodage automatique ne sont pas intégrés. Le script n'est chargé que sur la page Friperies. La carte indicative et les liens Google Maps restent utilisables sans clé.
