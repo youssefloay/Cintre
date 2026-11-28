@@ -23,5 +23,5 @@ test('Preview uses isolated fictional database and admin delivery workflow',asyn
  const rows=await request('admin/deliveries',null,admin.cookie);assert.equal(rows.status,200);assert.equal(rows.data.length,4);
  const ready=rows.data.find(r=>r.delivery_status==='accepted');assert.equal(ready.delivery_fee,500);
  assert.equal((await request('admin/delivery',{group:ready.delivery_group,action:'dispatch'},admin.cookie)).status,200);
- assert.equal((await request('admin/delivery',{group:ready.delivery_group,action:'deliver'},admin.cookie)).status,200);
+ assert.equal((await request('admin/delivery',{group:ready.delivery_group,action:'deliver'},admin.cookie)).status,400);
 });

@@ -10,3 +10,6 @@
 ## Mock en ligne (dev)
 
 Les déploiements Vercel Preview de la branche dev utilisent SQLite en mémoire, sans connexion Supabase ni envoi réel. Les comptes fictifs client@cintre.demo, boutique1@cintre.demo, boutique2@cintre.demo, boutique3@cintre.demo et admin@cintre.demo ont le même mot de passe de démonstration : CintreDemo2026!. Les quatre livraisons fictives illustrent les étapes du tableau de bord. Les modifications et sessions sont temporaires et peuvent disparaître au redémarrage ou changement d’instance Vercel. Ne saisir aucune donnée personnelle réelle. Le déploiement Production conserve son backend PostgreSQL. Test : node --test test-mock.mjs.
+
+## Pilotage et preuve
+Appliquer aussi la migration supabase/migrations/20261128_operations.sql sur la base de test persistante avant toute fusion. Le livreur ne voit que ses collectes attribuées, sans accès au compte admin. Le client obtient un code de remise seulement après départ en livraison. La demande de remboursement ouvre un dossier manuel et ne déclenche aucun paiement. Les horaires sont des préférences, pas des créneaux garantis. Les promotions modifient les nouveaux prix de réservation ; vérifier les règles d'affichage des prix avant lancement. Un encart sponsor facultatif, clairement identifié, sans tracking ni interstitiel.
