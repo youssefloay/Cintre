@@ -1,4 +1,4 @@
-const CACHE='cintre-shell-v2-1',SHELL=['/','/style.css','/app.js','/manifest.json','/icon-192.png','/icon-512.png'];
+const CACHE='cintre-shell-v2-2',SHELL=['/','/style.css','/app.js','/manifest.json','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api/'))return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('/')));return}if(SHELL.includes(u.pathname)||(u.pathname.startsWith('/images/')||u.pathname.startsWith('/media/')))e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r})))});
