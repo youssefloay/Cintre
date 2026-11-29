@@ -154,3 +154,4 @@ dialog{margin:auto;max-width:calc(100vw - 24px);max-height:min(85dvh,calc(100dvh
 .foryou-rail .product{scroll-snap-align:start}
 .offline-bar{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);left:50%;transform:translateX(-50%);z-index:1400;background:#354A3D;color:#F7F5F0;padding:8px 18px;border-radius:999px;font-size:.85rem;box-shadow:0 6px 20px rgba(53,74,61,.35);white-space:nowrap}
 .more-sentinel{height:1px}
+.old-price{color:var(--muted);font-weight:400;text-decoration:line-through;margin-right:.25rem}
