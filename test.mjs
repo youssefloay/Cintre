@@ -107,3 +107,37 @@ test('Pilotage : livreur isolé, preuve de remise, zone, promotion, litige et sp
  assert.equal((await request('sponsor')).data.name,'Partenaire fictif');
  assert.ok((await request('shop/stats','GET',null,shop)).data.sales.total>=1500);
 });
+
+test('Liste d’attente : file, fenêtre de 2 h et e-mails HTML',async()=>{
+ const shop=await login('boutique1');
+ const item=await request('shop/items','POST',{title:'Sac waitlist test',category:'Accessoires',size:'U',price:12,photos:['/images/item-0.webp']},shop);assert.equal(item.status,200);
+ const mk=async e=>(await request('register','POST',{email:e,name:'Test',lastName:'WL',password:'LongSecure2026!',confirmPassword:'LongSecure2026!',consent:'on',role:'client'})).cookie;
+ const A=await mk('wl-a@example.test'),B=await mk('wl-b@example.test'),C=await mk('wl-c@example.test');
+ // Welcome emails are queued with branded HTML.
+ for(const e of ['wl-a@example.test','wl-b@example.test','wl-c@example.test']){const w=db.prepare("SELECT subject,html FROM outbox WHERE recipient=? AND subject='Bienvenue sur Cintre'").get(e);assert.ok(w&&w.html.includes('<'),'welcome '+e)}
+ // A reserves the item; reservation email carries the code and HTML.
+ const r=await request('reserve','POST',{ids:[item.data.id]},A);assert.equal(r.status,200);
+ const rm=db.prepare("SELECT subject,body,html FROM outbox WHERE recipient='wl-a@example.test' AND subject LIKE 'Ta réservation Cintre%' ORDER BY created DESC LIMIT 1").get();
+ assert.ok(rm&&rm.body.includes(r.data[0].code)&&rm.html.includes(r.data[0].code),'reservation mail');
+ // B and C join the queue; toggle off/on works.
+ assert.deepEqual((await request('waitlist','POST',{item:item.data.id},B)).data,{joined:true});
+ assert.deepEqual((await request('waitlist','POST',{item:item.data.id},B)).data,{joined:false});
+ assert.deepEqual((await request('waitlist','POST',{item:item.data.id},B)).data,{joined:true});
+ assert.deepEqual((await request('waitlist','POST',{item:item.data.id},C)).data,{joined:true});
+ assert.equal((await request('waitlist','GET',null,B)).data.length,1);
+ assert.equal((await request('waitlist','GET',null,shop)).status,403);
+ // A cancels: B is first in line, gets the notice and the email; C stays queued.
+ assert.equal((await request('reservation-action','POST',{id:r.data[0].id,action:'cancel'},A)).status,200);
+ assert.ok((await request('notifications','GET',null,B)).data.some(n=>n.title==='C’est ton tour !'));
+ assert.ok(!(await request('notifications','GET',null,C)).data.some(n=>n.title==='C’est ton tour !'));
+ assert.ok(db.prepare("SELECT 1 x FROM outbox WHERE recipient='wl-b@example.test' AND subject LIKE 'C’est ton tour%'").get());
+ assert.equal(db.prepare("SELECT notified FROM waitlist WHERE item=? AND user=(SELECT id FROM users WHERE email='wl-b@example.test')").get(item.data.id).notified,1);
+ // B's 2 h window lapses: the next request sweeps and promotes C.
+ db.prepare("UPDATE waitlist SET notified_at=? WHERE item=?").run(Date.now()-3*3600000,item.data.id);
+ await request('catalog');
+ assert.ok((await request('notifications','GET',null,C)).data.some(n=>n.title==='C’est ton tour !'));
+ assert.equal(db.prepare("SELECT COUNT(*) c FROM waitlist WHERE item=?").get(item.data.id).c,1);
+ // C reserves within the window; the queue empties.
+ const r2=await request('reserve','POST',{ids:[item.data.id]},C);assert.equal(r2.status,200);
+ assert.equal(db.prepare("SELECT COUNT(*) c FROM waitlist WHERE item=?").get(item.data.id).c,0);
+});
