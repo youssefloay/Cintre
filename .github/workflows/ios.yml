@@ -1,0 +1,43 @@
+name: iOS TestFlight
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install App Store Connect API key
+        run: |
+          mkdir -p ~/private_keys
+          echo -n "$ASC_KEY" | base64 -d > ~/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY_BASE64 }}
+      - name: Archive
+        working-directory: ios
+        run: |
+          xcodebuild -project Cintre.xcodeproj -scheme Cintre \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/Cintre.xcarchive archive \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
+            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} \
+            -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
+      - name: Export IPA
+        working-directory: ios
+        run: |
+          cat > ExportOptions.plist <<'PLEOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          PLEOF
+          xcodebuild -exportArchive -archivePath build/Cintre.xcarchive \
+            -exportPath build -exportOptionsPlist ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
+            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} \
+            -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
