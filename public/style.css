@@ -155,3 +155,14 @@ dialog{margin:auto;max-width:calc(100vw - 24px);max-height:min(85dvh,calc(100dvh
 .offline-bar{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);left:50%;transform:translateX(-50%);z-index:1400;background:#354A3D;color:#F7F5F0;padding:8px 18px;border-radius:999px;font-size:.85rem;box-shadow:0 6px 20px rgba(53,74,61,.35);white-space:nowrap}
 .more-sentinel{height:1px}
 .old-price{color:var(--muted);font-weight:400;text-decoration:line-through;margin-right:.25rem}
+.install-banner{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:16px}
+.install-banner .install-icon{display:grid;place-items:center;width:42px;height:42px;min-height:42px;flex:none;border-radius:12px;background:var(--brand);color:var(--on-brand)}
+.install-banner .install-icon svg{width:22px;height:22px}
+.install-banner .install-text{flex:1;min-width:0}
+.install-banner .install-text strong{font-family:Georgia,'Times New Roman',serif;font-size:1.05rem;letter-spacing:-.01em}
+.install-banner .install-text p{margin:2px 0 0;color:var(--muted);font-size:.85rem;line-height:1.45}
+.install-banner .btn.install-cta{flex:none;width:auto;min-height:42px;padding:9px 16px;margin:0;white-space:nowrap}
+.install-banner .install-dismiss{flex:none;color:var(--muted)}
+.install-steps{margin:10px 0 0;padding-left:22px;display:grid;gap:8px}
+.install-lead{margin-top:4px}
+@media(max-width:700px){.install-banner{flex-wrap:wrap}.install-banner .btn.install-cta{flex:1 1 auto}}
