@@ -1,9 +1,26 @@
 import SwiftUI
 import WebKit
 import SafariServices
+import UserNotifications
+
+final class CintreAppDelegate: NSObject, UIApplicationDelegate {
+    static var deviceToken: String?
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { granted, _ in
+            guard granted else { return }
+            DispatchQueue.main.async { application.registerForRemoteNotifications() }
+        }
+        return true
+    }
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        CintreAppDelegate.deviceToken = deviceToken.map { String(format: "%02x", $0) }.joined()
+    }
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {}
+}
 
 @main
 struct CintreApp: App {
+    @UIApplicationDelegateAdaptor(CintreAppDelegate.self) private var appDelegate
     private let rawURL = Bundle.main.object(forInfoDictionaryKey: "CintreBaseURL") as? String ?? ""
     var body: some Scene {
         WindowGroup {
@@ -52,6 +69,10 @@ struct CintreWebView: UIViewRepresentable {
         func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
             if let target = navigationAction.request.url, target.scheme == "https" { UIApplication.shared.open(target) }
             return nil
+        }
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            guard let token = CintreAppDelegate.deviceToken else { return }
+            webView.evaluateJavaScript("window.cintreAPNs&&window.cintreAPNs('\(token)')", completionHandler: nil)
         }
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             let link = base.absoluteString.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "\"", with: "&quot;").replacingOccurrences(of: "<", with: "&lt;")

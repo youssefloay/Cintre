@@ -141,3 +141,16 @@ test('Liste d’attente : file, fenêtre de 2 h et e-mails HTML',async()=>{
  const r2=await request('reserve','POST',{ids:[item.data.id]},C);assert.equal(r2.status,200);
  assert.equal(db.prepare("SELECT COUNT(*) c FROM waitlist WHERE item=?").get(item.data.id).c,0);
 });
+
+test('Notifications APNs : jeton fournisseur ES256 signé et vérifiable',async()=>{
+ const {generateKeyPairSync,verify}=await import('node:crypto');
+ const {publicKey,privateKey}=generateKeyPairSync('ec',{namedCurve:'P-256'});
+ const pem=privateKey.export({type:'pkcs8',format:'pem'});
+ const {apnsJwt}=await import('./lib/apns.mjs');
+ const token=apnsJwt(pem,'KEYID12345','TEAMID6789',1700000000);
+ const [h,p,sig]=token.split('.');
+ assert.deepStrictEqual(JSON.parse(Buffer.from(h,'base64url').toString()),{alg:'ES256',kid:'KEYID12345'});
+ const claims=JSON.parse(Buffer.from(p,'base64url').toString());
+ assert.strictEqual(claims.iss,'TEAMID6789');assert.strictEqual(claims.iat,1700000000);
+ assert.ok(verify('sha256',Buffer.from(h+'.'+p),{key:publicKey,dsaEncoding:'ieee-p1363'},Buffer.from(sig,'base64url')));
+});
