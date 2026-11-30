@@ -194,3 +194,21 @@ a,button,label,summary,[data-act]{touch-action:manipulation}
 .stock-info{min-width:0}.stock-info h3{margin:0;font-size:.98rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stock-info p{margin:2px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.stock-info .badge{font-size:.72rem;padding:2px 8px}
 .stock-more-btn{font-size:1.4rem;line-height:1;width:40px;height:40px;min-height:40px}
 .stock-actions{display:none;grid-column:1/-1;padding-top:6px}.stock-row.open .stock-actions{display:flex}
+
+/* Accordions (compte, profil boutique) */
+.acc{padding:0}
+.acc>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px;cursor:pointer;list-style:none;min-height:44px}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary h2{margin:0;font-size:clamp(1.25rem,2.4vw,1.7rem)}
+.acc>summary::after{content:'\203A';font-size:1.5rem;line-height:1;color:var(--muted);transition:transform .18s;flex:none}
+.acc[open]>summary::after{transform:rotate(90deg)}
+.acc>.acc-body{padding:0 20px 20px}
+.acc>.acc-body h2:first-child{margin-top:0}
+@media(max-width:700px){.acc>summary{padding:15px}.acc>.acc-body{padding:0 15px 15px}}
+/* Pull-to-refresh */
+html,body{overscroll-behavior-y:none}
+#ptr{position:fixed;top:6px;left:50%;margin-left:-19px;width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);display:grid;place-items:center;transform:translateY(-64px);transition:transform .16s ease;z-index:60;pointer-events:none}
+#ptr::after{content:'';width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--brand)}
+#ptr.ready::after{border-right-color:var(--brand)}
+#ptr.spin::after{animation:ptr-rot .7s linear infinite}
+@keyframes ptr-rot{to{transform:rotate(360deg)}}
