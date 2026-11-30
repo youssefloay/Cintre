@@ -1,6 +1,8 @@
 {
   "framework": null,
-  "regions": ["cdg1"],
+  "regions": [
+    "cdg1"
+  ],
   "buildCommand": "echo Cintre static frontend",
   "outputDirectory": "public",
   "rewrites": [
@@ -9,12 +11,16 @@
       "destination": "/api/handler?__path=:path*"
     },
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/handler?__path=sitemap.xml"
+    },
+    {
       "source": "/article/:id",
-      "destination": "/index.html"
+      "destination": "/api/handler?__path=article/:id"
     },
     {
       "source": "/friperie/:id",
-      "destination": "/index.html"
+      "destination": "/api/handler?__path=friperie/:id"
     },
     {
       "source": "/privacy",
@@ -45,5 +51,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/handler.mjs": {
+      "includeFiles": "public/index.html"
+    }
+  }
 }
