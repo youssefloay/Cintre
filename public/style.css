@@ -166,3 +166,4 @@ dialog{margin:auto;max-width:calc(100vw - 24px);max-height:min(85dvh,calc(100dvh
 .install-steps{margin:10px 0 0;padding-left:22px;display:grid;gap:8px}
 .install-lead{margin-top:4px}
 @media(max-width:700px){.install-banner{flex-wrap:wrap}.install-banner .btn.install-cta{flex:1 1 auto}}
+@media(max-width:700px){input,select,textarea{font-size:16px}.catalog-meta select{font-size:16px}}
