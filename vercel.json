@@ -1,5 +1,6 @@
 {
   "framework": null,
+  "regions": ["cdg1"],
   "buildCommand": "echo Cintre static frontend",
   "outputDirectory": "public",
   "rewrites": [
