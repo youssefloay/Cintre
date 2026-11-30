@@ -177,3 +177,5 @@ a,button,label,summary,[data-act]{touch-action:manipulation}
 .qr-full .qr-big{width:min(78vw,60dvh,420px);height:auto;padding:12px}
 
 .skel{background:linear-gradient(90deg,var(--surface) 25%,var(--line) 50%,var(--surface) 75%);background-size:200% 100%;animation:skel 1.2s linear infinite;border-radius:12px}.skel-photo{aspect-ratio:4/5;width:100%}@keyframes skel{to{background-position:-200% 0}}
+
+.row.space{flex-wrap:nowrap;justify-content:space-between;align-items:flex-start}.row.space>.icon{flex:none}.row.space>h2,.row.space>h3,.row.space>strong{flex:1;min-width:0;overflow-wrap:anywhere;margin:0}
