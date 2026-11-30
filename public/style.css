@@ -232,3 +232,8 @@ html,body{overscroll-behavior-y:none}
 .csel-opt:hover,.csel-opt:focus-visible{background:var(--surface)}
 .csel-opt[aria-selected=true]{color:var(--brand);font-weight:650}
 .csel-opt[aria-selected=true]::after{content:'\2713';color:var(--brand)}
+
+/* Autocompletion marque/couleur */
+.autoc{position:relative}
+.autoc-list{margin-top:2px}
+form .csel{width:100%}
