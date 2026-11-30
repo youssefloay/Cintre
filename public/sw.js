@@ -1,4 +1,4 @@
-const CACHE='cintre-shell-v2-18',DATA='cintre-data-v1',MEDIA='cintre-media-v1',SHELL=['/','/style.css','/app.js','/manifest.json','/icon-192.png','/icon-512.png','/icon-maskable-512.png','/apple-touch-icon.png','/favicon.png'],API_CACHEABLE=/^\/api\/(catalog|shops|item\/|reviews|config|sponsor)/;
+const CACHE='cintre-shell-v2-19',DATA='cintre-data-v1',MEDIA='cintre-media-v1',SHELL=['/','/style.css','/app.js','/manifest.json','/icon-192.png','/icon-512.png','/icon-maskable-512.png','/apple-touch-icon.png','/favicon.png'],API_CACHEABLE=/^\/api\/(catalog|shops|item\/|reviews|config|sponsor)/;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>![CACHE,DATA,MEDIA].includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 async function trim(name,max){try{const c=await caches.open(name),keys=await c.keys();if(keys.length>max)await Promise.all(keys.slice(0,keys.length-max).map(k=>c.delete(k)))}catch{}}
