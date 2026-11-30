@@ -212,3 +212,9 @@ html,body{overscroll-behavior-y:none}
 #ptr.ready::after{border-right-color:var(--brand)}
 #ptr.spin::after{animation:ptr-rot .7s linear infinite}
 @keyframes ptr-rot{to{transform:rotate(360deg)}}
+
+/* Friperies : page plus compacte */
+#shops-map.map{height:230px}
+@media(max-width:700px){#shops-map.map{height:165px}}
+.shops-tools{flex-wrap:nowrap}
+.shops-tools .btn{white-space:nowrap;flex:1}
