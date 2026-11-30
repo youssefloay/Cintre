@@ -175,3 +175,5 @@ a,button,label,summary,[data-act]{touch-action:manipulation}
 .qr-btn{background:none;border:0;padding:0;min-height:0;flex:none;cursor:zoom-in}
 .qr-full{display:grid;justify-items:center;gap:12px}
 .qr-full .qr-big{width:min(78vw,60dvh,420px);height:auto;padding:12px}
+
+.skel{background:linear-gradient(90deg,var(--surface) 25%,var(--line) 50%,var(--surface) 75%);background-size:200% 100%;animation:skel 1.2s linear infinite;border-radius:12px}.skel-photo{aspect-ratio:4/5;width:100%}@keyframes skel{to{background-position:-200% 0}}
