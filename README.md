@@ -104,3 +104,18 @@ Les textes légaux sont des brouillons de pilote et doivent être personnalisés
 ## Performance
 
 Le shell JS + CSS est d'environ 70 Ko avant gzip. Les six photos WebP du catalogue de démonstration pèsent environ 200 Ko ensemble. Le serveur applique gzip sur les ressources textuelles et une mise en cache pour les images. Ces poids sont mesurés ; les objectifs de chargement < 2 s et 60 FPS doivent être confirmés sur plusieurs appareils et réseaux réels avec Lighthouse et des mesures terrain. Aucun résultat de benchmark en navigateur n'est revendiqué.
+
+## Notifications push
+
+### Web / PWA (v1)
+- Notifications push web (service worker + Push API, cles VAPID) : chaque evenement important (reservation, rappel de retrait, liste d'attente, message du chat client-boutique) envoie une notification in-app (cloche) et une notification push.
+- iPhone : le push web PWA exige que l'app soit ajoutee a l'ecran d'accueil (iOS 16.4+). Android : fonctionne directement dans le navigateur.
+- Activation par l'utilisateur depuis Reglages > Notifications.
+
+### App iOS native (v2, apres validation Apple de la v1)
+- Notifications push natives via APNs (memes evenements que la PWA).
+- Cote Apple, a preparer dans le compte developpeur :
+  1. Activer la capability "Push Notifications" sur l'App ID (et dans Xcode sur la cible).
+  2. Creer une cle d'authentification APNs (Apple Developer > Certificates, Identifiers & Profiles > Keys) ; noter le Key ID et le Team ID.
+  3. Fournir la cle (.p8), le Key ID, le Team ID et le bundle ID pour la configuration serveur (variables d'environnement APNs).
+- Le serveur possede deja le point d'envoi (file de push unifiee) ; il restera a ajouter le transport APNs et l'enregistrement des jetons d'appareil.
