@@ -22,7 +22,7 @@
                                 </constraints>
                             </imageView>
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="SplashTagline" translatesAutoresizingMaskIntoConstraints="NO" id="a1b-c2-d06">
-                                <rect key="frame" x="132" y="671" width="129" height="10"/>
+                                <rect key="frame" x="94.5" y="671" width="204" height="10"/>
                             </imageView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="a1b-c2-d07"/>
