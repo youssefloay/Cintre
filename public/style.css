@@ -172,7 +172,7 @@ dialog{margin:auto;max-width:calc(100vw - 24px);max-height:min(85dvh,calc(100dvh
 .install-banner .install-pwa{flex:none;font-size:.8rem;white-space:nowrap}
 .install-steps{margin:10px 0 0;padding-left:22px;display:grid;gap:8px}
 .install-lead{margin-top:4px}
-@media(max-width:700px){.install-banner{flex-wrap:wrap}.install-banner .btn.install-cta{flex:1 1 auto}.install-banner .appstore-badge.install-cta{flex:1 1 auto;justify-content:center}}
+@media(max-width:700px){.install-banner{flex-wrap:nowrap;gap:10px;padding:8px 10px;border-radius:12px;margin-bottom:12px}.install-banner .install-icon{width:26px;height:26px;min-height:26px;border-radius:7px}.install-banner .install-icon svg{width:14px;height:14px}.install-banner .install-text{flex:1 1 auto;min-width:0}.install-banner .install-text strong{font-size:.8rem;display:block;white-space:nowrap}.install-banner .install-text p{display:none}.install-banner .install-pwa{display:none}.install-banner .btn.install-cta{flex:0 0 auto;padding:6px 12px;min-height:36px}.install-banner .appstore-badge.install-cta{flex:0 0 auto;padding:5px 10px;border-radius:8px;gap:5px}.install-banner .appstore-badge svg{width:15px;height:15px}.install-banner .appstore-badge-text small{display:none}.install-banner .appstore-badge-text strong{font-size:.85rem}}
 @media(max-width:700px){input,select,textarea{font-size:16px}.catalog-meta select{font-size:16px}}
 
 .badge{white-space:nowrap;flex:none}
