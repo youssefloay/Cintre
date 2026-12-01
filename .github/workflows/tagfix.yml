@@ -1,0 +1,22 @@
+name: tagfix
+on:
+  push:
+    paths:
+      - tagfix.tgz.b64
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode, extract, commit, cleanup
+        run: |
+          base64 -d tagfix.tgz.b64 > /tmp/a.tgz
+          tar xzf /tmp/a.tgz -C .
+          rm tagfix.tgz.b64 .github/workflows/tagfix.yml
+          git config user.name "youssefloay"
+          git config user.email "youssefloay@gmail.com"
+          git add -A
+          git commit -m "Splash 0.2.1: slogans clair/sombre sur toile commune 204x10 pt"
+          git push
