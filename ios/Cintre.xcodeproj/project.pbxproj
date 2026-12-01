@@ -6,16 +6,18 @@
  objects = {
   A00000000000000000000001 = {isa = PBXBuildFile; fileRef = A00000000000000000000002; };
   A00000000000000000000003 = {isa = PBXBuildFile; fileRef = A00000000000000000000004; };
+  A00000000000000000000022 = {isa = PBXBuildFile; fileRef = A00000000000000000000023; };
   A00000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
   A00000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
   A00000000000000000000005 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Cintre.app; sourceTree = BUILT_PRODUCTS_DIR; };
   A00000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
   A00000000000000000000021 = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Cintre.entitlements; sourceTree = "<group>"; };
+  A00000000000000000000023 = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
   A00000000000000000000007 = {isa = PBXGroup; children = (A00000000000000000000008,A00000000000000000000009,); sourceTree = "<group>"; };
-  A00000000000000000000008 = {isa = PBXGroup; children = (A00000000000000000000002,A00000000000000000000004,A00000000000000000000006,A00000000000000000000021,); path = Cintre; sourceTree = "<group>"; };
+  A00000000000000000000008 = {isa = PBXGroup; children = (A00000000000000000000002,A00000000000000000000004,A00000000000000000000006,A00000000000000000000021,A00000000000000000000023,); path = Cintre; sourceTree = "<group>"; };
   A00000000000000000000009 = {isa = PBXGroup; children = (A00000000000000000000005,); name = Products; sourceTree = "<group>"; };
   A00000000000000000000010 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000001,); runOnlyForDeploymentPostprocessing = 0; };
-  A00000000000000000000011 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000003,); runOnlyForDeploymentPostprocessing = 0; };
+  A00000000000000000000011 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000003,A00000000000000000000022,); runOnlyForDeploymentPostprocessing = 0; };
   A00000000000000000000012 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
   A00000000000000000000013 = {isa = PBXNativeTarget; buildConfigurationList = A00000000000000000000016; buildPhases = (A00000000000000000000010,A00000000000000000000012,A00000000000000000000011,); buildRules = (); dependencies = (); name = Cintre; productName = Cintre; productReference = A00000000000000000000005; productType = "com.apple.product-type.application"; };
   A00000000000000000000014 = {isa = PBXProject; attributes = {LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600;}; buildConfigurationList = A00000000000000000000015; compatibilityVersion = "Xcode 14.0"; developmentRegion = fr; hasScannedForEncodings = 0; knownRegions = (fr,en,Base); mainGroup = A00000000000000000000007; productRefGroup = A00000000000000000000009; projectDirPath = ""; projectRoot = ""; targets = (A00000000000000000000013,); };
