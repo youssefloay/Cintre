@@ -291,3 +291,31 @@ form .csel{width:100%}
 .boot-logo .bh{clip-path:inset(0 0 26.5% 0);transform-origin:51% 2%;animation:boot-sway 3.4s ease-in-out infinite}
 @keyframes boot-sway{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
 @media (prefers-reduced-motion:reduce){.boot-logo .bh{animation:none}}
+
+/* Micro-animations : sobres (120 à 320 ms), coupées par « réduire les animations » et par prefers-reduced-motion. */
+:root{--ease:cubic-bezier(.2,.7,.2,1)}
+@keyframes enter-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes enter-fade{from{opacity:0}to{opacity:1}}
+@keyframes fav-pop{0%{transform:scale(1)}35%{transform:scale(1.3)}65%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes bump{0%,100%{transform:scale(1)}40%{transform:scale(1.35)}}
+@keyframes sheet-in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes back-in{from{opacity:0}to{opacity:1}}
+#main[data-enter]>*:not(.boot){animation:enter-up .26s var(--ease) both}
+#main[data-enter] .grid>.product{animation:enter-up .32s var(--ease) both;animation-delay:calc(var(--i,0)*40ms)}
+#main[data-enter] .grid{animation:none}
+.grid>.product:nth-child(2){--i:1}.grid>.product:nth-child(3){--i:2}.grid>.product:nth-child(4){--i:3}.grid>.product:nth-child(5){--i:4}.grid>.product:nth-child(6){--i:5}.grid>.product:nth-child(7){--i:6}.grid>.product:nth-child(n+8){--i:7}
+.btn,.chip,.icon,#bottom a,.product-photo{transition:transform .16s var(--ease),background-color .18s,border-color .18s,color .18s,box-shadow .18s}
+.btn:active,.chip:active,.icon:active{transform:scale(.96)}
+#bottom a svg{transition:transform .2s var(--ease),stroke-width .2s}
+#bottom a:active svg{transform:scale(.88)}
+#bottom a.active svg{transform:translateY(-1px)}
+.product-photo:active{transform:scale(.985)}
+.product-photo img{transition:transform .5s var(--ease);animation:enter-fade .4s ease both}
+@media(hover:hover){.product-photo:hover img{transform:scale(1.035)}}
+.fav svg{transition:fill .2s,color .2s}
+.fav.pop svg{animation:fav-pop .42s var(--ease)}
+.bump{animation:bump .36s var(--ease)}
+dialog[open]{animation:sheet-in .22s var(--ease)}
+dialog[open]::backdrop{animation:back-in .22s ease}
+.notice-toast:not([hidden]){animation:notice-in .24s var(--ease)}
+@media(max-width:700px){body:has(.item-cta) .notice-toast{bottom:calc(150px + env(safe-area-inset-bottom))}}
