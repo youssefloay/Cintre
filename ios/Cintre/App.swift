@@ -76,7 +76,11 @@ struct CintreWebView: UIViewRepresentable {
         }
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             let link = base.absoluteString.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "\"", with: "&quot;").replacingOccurrences(of: "<", with: "&lt;")
-            webView.loadHTMLString("<meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font:18px -apple-system;padding:40px;background:#f7f5f0;color:#354a3d}a{display:inline-block;background:#354a3d;color:white;border-radius:26px;padding:14px 24px}</style><h1>cintre</h1><h2>Connexion indisponible</h2><p>Check your connection and try again.</p><a href=\"\(link)\">Réessayer / Retry</a>", baseURL: base)
+            let fr = (Locale.preferredLanguages.first ?? "fr").hasPrefix("fr")
+            let title = fr ? "Pas de connexion" : "No connection"
+            let message = fr ? "Vérifie ta connexion et réessaie." : "Check your connection and try again."
+            let button = fr ? "Réessayer" : "Try again"
+            webView.loadHTMLString("<meta name='viewport' content='width=device-width,initial-scale=1'><style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;box-sizing:border-box;background:#f7f5f0;color:#242422;font-family:-apple-system,Helvetica,sans-serif}h1{font:700 40px Georgia,serif;color:#354a3d;letter-spacing:-1px;margin:14px 0 0}h2{font:400 26px Georgia,serif;margin:38px 0 8px}p{color:#6b6b61;font-size:17px;line-height:1.5;margin:0 0 28px;max-width:280px}a{display:inline-block;background:#354a3d;color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:14px 34px}</style><svg width='56' height='56' viewBox='0 0 64 64' fill='none' stroke='#354a3d' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><path d='M32 24c0-5 4-9 9-9s8 3.500 8 8c0 4-3 7-8 8l-9 6'/><path d='M32 38L8 54h48z'/></svg><h1>cintre</h1><h2>\(title)</h2><p>\(message)</p><a href=\"\(link)\">\(button)</a>", baseURL: base)
         }
     }
 }
