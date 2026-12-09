@@ -377,3 +377,4 @@ dialog[open]::backdrop{animation:back-in .22s ease}
 .day-chip input:checked+span{background:var(--brand,#354a3d);color:#fff;border-color:var(--brand,#354a3d)}
 .day-chip input:focus-visible+span{outline:2px solid currentColor;outline-offset:2px}
 .pickup-one{margin:8px 0}.reserved-until{margin:4px 0 8px}
+.cta-reserve{white-space:nowrap;padding-left:10px;padding-right:10px;gap:6px;min-width:0}.cta-reserve svg{flex:none}@media(max-width:380px){.cta-reserve svg{display:none}}
