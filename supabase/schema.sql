@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS email_verification(token TEXT PRIMARY KEY,"user" TEXT
 CREATE TABLE IF NOT EXISTS verified_users("user" TEXT PRIMARY KEY REFERENCES users(id),verified BIGINT NOT NULL);
 CREATE TABLE IF NOT EXISTS reset_tokens(token TEXT PRIMARY KEY,"user" TEXT REFERENCES users(id),expires BIGINT NOT NULL);
 CREATE TABLE IF NOT EXISTS favorites("user" TEXT REFERENCES users(id),kind TEXT,target TEXT,PRIMARY KEY("user",kind,target));
+CREATE TABLE IF NOT EXISTS swipes("user" TEXT REFERENCES users(id),item TEXT NOT NULL,action TEXT NOT NULL,created BIGINT NOT NULL,PRIMARY KEY("user",item));
+CREATE INDEX IF NOT EXISTS swipes_user ON swipes("user",created);
 CREATE TABLE IF NOT EXISTS alerts(id TEXT PRIMARY KEY,"user" TEXT REFERENCES users(id),query TEXT,size TEXT DEFAULT '',created BIGINT NOT NULL);
 CREATE TABLE IF NOT EXISTS alert_hits(alert TEXT,item TEXT,PRIMARY KEY(alert,item));
 CREATE TABLE IF NOT EXISTS reports(id TEXT PRIMARY KEY,"user" TEXT REFERENCES users(id),item TEXT REFERENCES items(id),reason TEXT,status TEXT DEFAULT 'pending',created BIGINT);
@@ -39,6 +41,8 @@ ALTER TABLE public.verified_users ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.verified_users FROM anon, authenticated;
 ALTER TABLE public.reset_tokens ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.reset_tokens FROM anon, authenticated;
+ALTER TABLE public.swipes ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.swipes FROM anon, authenticated;
 ALTER TABLE public.favorites ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.favorites FROM anon, authenticated;
 ALTER TABLE public.alerts ENABLE ROW LEVEL SECURITY;

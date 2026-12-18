@@ -61,6 +61,16 @@ Les tests utilisent une base temporaire et la vraie logique de l'API. Dans un en
 - Architecture pilote mono-instance, migrable vers PostgreSQL/Supabase pour plusieurs instances, utilisateurs et boutiques en production. Ce choix évite des dépendances et des connexions externes pour la première version locale.
 - SwiftUI + WKWebView : projet Xcode natif autonome compatible iPhone/iPad, partage le même backend HTTPS. Pas d'installation de Capacitor nécessaire.
 
+## Mode swipe (découverte)
+
+Parcours `#swipe` : une carte en haut de l'accueil ouvre le paquet de pièces à découvrir (à partir de 4 pièces jamais vues ; en dessous, un bloc « Nouveautés » sans swipe, et « Reprendre · N pièces restantes » si une session est en cours).
+
+- Droite : garder (ajout aux favoris). Gauche : passer (la pièce sort du paquet 30 jours, elle reste au catalogue). Haut ou appui sur la carte : fiche. Appui long : photo en grand. Réserver reste sur la fiche, jamais sur un geste.
+- Annuler : un seul niveau, sur le dernier geste, tant que la carte suivante n'a pas été swipée. Clavier : flèches gauche/droite, Entrée (fiche), Échap (sortir).
+- Le paquet ne contient que des pièces disponibles des boutiques validées, hors favoris, hors pièces passées depuis moins de 30 jours ; tri par nouveauté, puis par distance quand la position est connue (rayon 4 km, « Élargir la zone » à la fin du paquet).
+- Stockage : table `swipes(user,item,action,created)` avec `action` = `keep` | `pass` | `seen`. Migration `supabase/migrations/20261218_swipe.sql` (à appliquer sur la base avant déploiement) ; le handler PostgreSQL crée aussi la table au premier appel.
+- API : `GET /api/swipe` renvoie `{deck, unseen, remaining, resumed}` ; `POST /api/swipe` avec `{item, action}` et, pour annuler, `{item, action:'undo', unfavorite:true|false}`. Réservé aux comptes client.
+
 ## Déploiement web / Android
 
 Copier `.env.example` en `.env`, définir le domaine HTTPS et un mot de passe admin inédit. Le processus peut être lancé avec `node --env-file=.env server.mjs`.
