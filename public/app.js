@@ -1002,29 +1002,25 @@ async function swipeEntry(){
   const slot=$('#swipe-entry');
   if(!slot)return;
   let data;
-  try{data=await swipeDeck()}catch{slot.innerHTML='';return}
+  try{data=await swipeDeck()}catch{data=null}
   if(!slot.isConnected)return;
   const geo=swipeGeo();
-  const {near,far}=swipeSplit(swipeSort((data&&data.deck)||[],geo),geo);
-  const total=near.length;
+  const {near}=swipeSplit(swipeSort((data&&data.deck)||[],geo),geo);
+  const total=near.length,resumed=!!(data&&data.resumed);
+  const line=total?(resumed?T(total+' pièces restantes',total+' pieces left'):T(total+(total>1?' pièces à découvrir':' pièce à découvrir'),total+(total>1?' pieces to discover':' piece to discover'))):T('Glisse à droite pour garder, à gauche pour passer.','Swipe right to keep, left to skip.');
+  const invite='<button type="button" class="sw-invite" data-act="swipe-open">'
+    +'<span class="sw-invite-ic">'+ic('hanger')+'</span>'
+    +'<span class="sw-invite-txt"><strong>'+T('Mode découverte','Discovery mode')+'</strong><span>'+line+'</span></span>'
+    +'<span class="sw-invite-cta">'+(resumed?T('Reprendre','Resume'):T('Ouvrir','Open'))+'</span>'
+  +'</button>';
+  let extra='';
   if(!total){
     const small=catalogData&&catalogData.total>0&&catalogData.total<4;
-    slot.innerHTML=small?'<section class="sw-new"><h2>'+T('Nouveautés','New in')+'</h2><p class="fine">'+T(catalogData.total+' pièces en ligne pour le moment.','pieces online for now.')+'</p><a class="btn secondary small" href="#alerts">'+ic('bell')+T('Me prévenir des nouveautés','Tell me about new pieces')+'</a></section>':'';
-    return
+    extra=small?'<section class="sw-new"><h2>'+T('Nouveautés','New in')+'</h2><p class="fine">'+T(catalogData.total+' pièces en ligne pour le moment.','pieces online for now.')+'</p><a class="btn secondary small" href="#alerts">'+ic('bell')+T('Me prévenir des nouveautés','Tell me about new pieces')+'</a></section>':'';
+  }else if(total<4&&!resumed){
+    extra='<section class="sw-new"><h2>'+T('Nouveautés','New in')+'</h2><p class="fine">'+T(total+(total>1?' pièces à voir':' pièce à voir')+'.','to see.')+'</p><div class="sw-new-rail">'+near.slice(0,4).map(card).join('')+'</div></section>';
   }
-  const resumed=!!data.resumed;
-  if(resumed||total>=4){
-    const label=resumed?T('Reprendre','Resume'):T('Nouveau · swipe','New · swipe');
-    const title=resumed?T(total+' pièces restantes',total+' pieces left'):T(total+' pièces à découvrir',total+' pieces to discover');
-    const sub=resumed?T('Ton paquet t’attend là où tu l’as laissé.','Your deck is waiting where you left it.'):T('Glisse à droite pour garder, à gauche pour passer.','Swipe right to keep, left to skip.');
-    const stack=near.slice(0,2).map((it,k)=>'<span class="sw-mini'+(k?' b':'')+'">'+(it.photos&&it.photos[0]?'<img src="'+esc(it.photos[0])+'" alt="">':'<span>'+ic('hanger')+'</span>')+'</span>').join('');
-    slot.innerHTML='<button type="button" class="sw-entry" data-act="swipe-open">'
-      +'<span class="sw-entry-txt"><span class="sw-entry-label">'+label+'</span><strong>'+title+'</strong><span class="sw-entry-sub">'+sub+'</span><span class="sw-entry-cta">'+(resumed?T('Reprendre','Resume'):T('Commencer','Start'))+'</span></span>'
-      +'<span class="sw-entry-stack">'+stack+'</span>'
-    +'</button>';
-    return
-  }
-  slot.innerHTML='<section class="sw-new"><h2>'+T('Nouveautés','New in')+'</h2><p class="fine">'+T(total+(total>1?' pièces à voir':' pièce à voir')+'.','to see.')+'</p><div class="sw-new-rail">'+near.slice(0,4).map(card).join('')+'</div></section>';
+  slot.innerHTML=invite+extra;
 }
 
 start();
