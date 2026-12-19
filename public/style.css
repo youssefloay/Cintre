@@ -523,6 +523,15 @@ dialog.dlg-account .fine{font-size:.8rem;line-height:1.4;margin:0}
 dialog.dlg-account label{font-size:.86rem;gap:4px}
 dialog.dlg-account input{min-height:42px;padding:9px 12px}
 dialog.dlg-account form button[type=submit]{margin-top:2px;position:static;box-shadow:none}
+dialog.dlg-account .social-buttons{gap:6px;margin:10px 0 0}
+dialog.dlg-account .social-buttons .fine{margin:0 0 2px;font-size:.78rem}
+dialog.dlg-account .oauth-btn{min-height:42px;padding:8px 12px;font-size:.88rem;gap:8px}
+dialog.dlg-account .oauth-btn svg{width:18px;height:18px}
 @media(max-width:700px){
   dialog.dlg-account{position:fixed;top:var(--vvt,0px);left:0;right:0;margin:10px auto;max-height:calc(var(--vvh,100dvh) - 20px);overflow:auto}
+}
+
+@media(max-width:700px){
+  dialog.dlg-account .social-buttons{grid-template-columns:1fr 1fr}
+  dialog.dlg-account .social-buttons .fine{grid-column:1/-1}
 }
