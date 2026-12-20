@@ -707,6 +707,7 @@ function swipeDo(action){
   st.last={item:it,action,index:st.i};
   if(action==='keep')st.kept.push(it);
   st.i++;
+  swipeSend(it.id,action);
   swipeRepaint();
   if(action==='keep'){
     swipeToast(T('Gardée dans tes favoris','Kept in your favourites'),()=>swipeUndo());
@@ -714,7 +715,6 @@ function swipeDo(action){
   }else{
     swipeToast(T('Passée · elle reste au catalogue','Skipped · it stays in the catalogue'),()=>swipeUndo());
   }
-  swipeSend(it.id,action);
   swipeCache=null;
   if(!swipeMotion()){const root=$('#swipe-root');if(root)root.focus({preventScroll:true})}
 }
