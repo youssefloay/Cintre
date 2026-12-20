@@ -381,6 +381,7 @@ dialog[open]::backdrop{animation:back-in .22s ease}
 /* ---------------- Mode swipe ---------------- */
 body.swipe-open{overflow:hidden;overscroll-behavior:none;height:100%}
 body.swipe-open #header,body.swipe-open #bottom,body.swipe-open .footer,body.swipe-open #install-slot,body.swipe-open #ptr{display:none!important}
+body.swipe-open .consent-banner{display:none!important}
 body.swipe-open #main{max-width:none;padding:0;margin:0}
 .swipe{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
   padding:calc(env(safe-area-inset-top) + 6px) 0 calc(env(safe-area-inset-bottom) + 6px);
@@ -477,6 +478,39 @@ body.swipe-open #main{max-width:none;padding:0;margin:0}
 .sw-end .btn,.sw-empty .btn{min-width:min(320px,90vw)}
 .sw-offline{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 6px);
   font-size:.72rem;color:var(--muted);background:var(--surface);padding:5px 10px;border-radius:99px;z-index:7;max-width:92vw;text-align:center}
+/* pieces passees : les revoir et en recuperer */
+.sw-passed{position:fixed;inset:0;z-index:58;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 6px) 0 calc(env(safe-area-inset-bottom) + 6px)}
+.sw-passed[hidden]{display:none}
+.sw-passed-panel{display:flex;flex-direction:column;min-height:0;flex:1;outline:none}
+.sw-passed-panel:focus-visible{outline:none}
+.sw-passed-head{display:flex;align-items:flex-start;gap:10px;padding:4px 10px 10px 18px;flex:none;border-bottom:1px solid var(--line)}
+.sw-passed-head h2{font-size:1.32rem;line-height:1.15}
+.sw-passed-head .fine{margin-top:3px;font-size:.79rem;line-height:1.35}
+.sw-passed-head .sw-btn{margin-left:auto;flex:none}
+.sw-passed-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 14px 18px;display:grid;gap:10px;align-content:start}
+.sw-passed-note{padding:28px 10px;text-align:center;color:var(--muted);font-size:.9rem}
+.sw-passed-msg{margin:0 0 2px;padding:10px 12px;border-radius:12px;background:var(--surface);font-size:.85rem;color:var(--ink)}
+.sw-passed-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px;
+  border:1px solid var(--line);border-radius:16px;background:var(--card);transition:opacity .2s ease-out,transform .2s ease-out}
+.sw-passed-row.out{opacity:0;transform:translateX(20px)}
+.sw-passed-row.gone{opacity:.7}
+.sw-passed-ph{width:56px;height:70px;border-radius:11px;overflow:hidden;background:var(--surface);display:grid;place-items:center;color:var(--line)}
+.sw-passed-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.sw-passed-ph svg{width:26px;height:26px}
+.sw-passed-txt{display:grid;gap:1px;min-width:0}
+.sw-passed-txt strong{font-size:.94rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw-passed-meta{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw-passed-price{font-size:.92rem;font-weight:700;margin-top:1px}
+.sw-passed-act{flex:none;white-space:nowrap;padding:8px 14px;min-height:42px;font-size:.85rem}
+.sw-passed-gone{flex:none;display:grid;justify-items:end}
+.sw-passed-empty{display:grid;justify-items:center;gap:10px;text-align:center;padding:46px 16px;color:var(--muted)}
+.sw-passed-empty p{margin:0}
+.sw-end-passed-link{display:inline-flex;align-items:center;gap:8px;justify-content:center;font-size:.88rem;font-weight:600;text-underline-offset:3px}
+.sw-end-passed-link svg{width:16px;height:16px;stroke-width:2}
+.sw-end-passed-n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 7px;border-radius:99px;background:var(--surface);color:var(--ink);font-weight:800;font-size:.78rem;text-decoration:none}
+@media(min-width:720px){.sw-passed{max-width:520px;margin:0 auto;left:50%;right:auto;transform:translateX(-50%);width:100%;border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){.sw-passed-row{transition:none}}
 /* carte d'entree sur l'accueil */
 #swipe-entry:empty{display:none}
 .sw-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 15px;border-radius:18px;

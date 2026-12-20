@@ -543,6 +543,7 @@ async function swipeMode(){
     +'<div class="sw-toast" id="sw-toast" role="status" aria-live="polite" hidden></div>'
     +'<div class="sw-zoom" id="sw-zoom" hidden><img alt=""><p>'+T('Relâche pour revenir','Release to go back')+'</p></div>'
     +'<div class="sw-intro" id="sw-intro" hidden></div>'
+    +'<div class="sw-passed" id="sw-passed" hidden></div>'
   +'</section>';
   const root=$('#swipe-root');
   if(root)root.focus({preventScroll:true});
@@ -643,13 +644,16 @@ function swipeMarkSeen(it){
   swipeSend(it.id,'seen');
 }
 
+let swipeInflight=[];
 function swipeSend(item,action,extra){
   if(!user)return Promise.resolve();
   const body=Object.assign({item,action},extra||{});
-  return api('swipe','POST',body).catch(()=>{
+  const req=api('swipe','POST',body).catch(()=>{
     swipeQueue.push(body);
     swipeOffline(true);
-  })
+  }).then(()=>{swipeInflight=swipeInflight.filter(x=>x!==req)});
+  swipeInflight.push(req);
+  return req
 }
 function swipeOffline(on){
   const box=$('#swipe-root');
@@ -776,8 +780,10 @@ function swipeEnd(){
       +'<h1>'+T('Aucune pièce à découvrir pour l’instant','No pieces to discover right now')+'</h1>'
       +'<p>'+T('Les friperies mettent de nouvelles pièces en ligne chaque semaine. Active une alerte pour être prévenu.','Thrift shops add new pieces every week. Set an alert to be told.')+'</p>'
       +'<a class="btn wide" id="sw-end-cta" href="#alerts">'+ic('bell')+T('Me prévenir des nouveautés','Tell me about new pieces')+'</a>'
+      +'<div id="sw-end-passed"></div>'
       +'<a class="textlink" href="#catalog">'+T('Voir le catalogue','Browse the catalogue')+'</a></div>';
     swipeEndFavourites();
+    swipeEndPassed();
     return
   }
   stage.innerHTML='<div class="sw-end">'
@@ -788,9 +794,11 @@ function swipeEnd(){
     +(kept.length?'<a class="btn wide" href="#favorites">'+T('Voir mes favoris','See my favourites')+' ('+kept.length+')</a>':'')
     +(canWiden?'<button type="button" class="btn secondary wide" data-sw="widen">'+T('Élargir la zone','Widen the area')+'</button>':'')
     +'<a class="btn secondary wide" id="sw-end-cta" href="#alerts">'+ic('bell')+T('Me prévenir des nouveautés','Tell me about new pieces')+'</a>'
+    +'<div id="sw-end-passed"></div>'
     +'<button type="button" class="textlink" data-sw="close">'+T('Retour à l’accueil','Back to home')+'</button>'
   +'</div>';
   if(!kept.length)swipeEndFavourites();
+  swipeEndPassed();
 }
 function swipeEndFavourites(){
   api('favorites').then(f=>{
@@ -802,6 +810,110 @@ function swipeEndFavourites(){
     const cta=stage.querySelector('#sw-end-cta');
     if(cta&&!stage.querySelector('#sw-end-fav'))cta.insertAdjacentHTML('beforebegin','<a class="btn wide" id="sw-end-fav" href="#favorites">'+T('Voir mes favoris','See my favourites')+' ('+n+')</a>');
   }).catch(()=>{})
+}
+/* ---------------- pieces passees : les revoir et en recuperer ---------------- */
+function swipeEndPassed(){
+  if(!user)return;
+  const ready=swipeInflight.length?Promise.all(swipeInflight).catch(()=>{}):Promise.resolve();
+  ready.then(()=>api('swipe/passed')).then(d=>{
+    const items=(d&&d.items)||[],n=items.length;
+    if(swipeState)swipeState.passed={at:Date.now(),items};
+    const slot=$('#sw-end-passed');
+    if(!slot||!n)return;
+    slot.innerHTML='<button type="button" class="textlink sw-end-passed-link" data-sw="passed">'+ic('undo')+T('Revoir les pièces passées','See the skipped pieces again')+'<span class="sw-end-passed-n">'+n+'</span></button>';
+  }).catch(()=>{})
+}
+function swipePassedOpen(){
+  const box=$('#sw-passed');
+  if(!box)return;
+  box.hidden=false;
+  box.innerHTML='<div class="sw-passed-panel" role="dialog" aria-modal="true" aria-labelledby="sw-passed-t" tabindex="-1">'
+    +'<header class="sw-passed-head"><div><h2 id="sw-passed-t">'+T('Pièces passées','Skipped pieces')+'</h2><p class="fine" id="sw-passed-sub">'+T('Elles restent 30 jours hors du paquet.','They stay out of the deck for 30 days.')+'</p></div>'
+    +'<button type="button" class="sw-btn" data-sw="passed-close" aria-label="'+T('Fermer','Close')+'">'+ic('close')+'</button></header>'
+    +'<div class="sw-passed-list" id="sw-passed-list"><p class="sw-passed-note">'+T('Chargement…','Loading…')+'</p></div>'
+  +'</div>';
+  const panel=box.querySelector('.sw-passed-panel');
+  if(panel)panel.focus({preventScroll:true});
+  swipePassedFill();
+}
+function swipePassedClose(){
+  const box=$('#sw-passed');
+  if(box){box.hidden=true;box.innerHTML=''}
+  const link=document.querySelector('.sw-end-passed-link');
+  if(link&&link.isConnected)link.focus({preventScroll:true});
+}
+function swipePassedEmpty(){
+  return '<div class="sw-passed-empty"><span class="sw-end-ic">'+ic('hanger')+'</span><p>'+T('Aucune pièce passée pour l’instant.','No skipped pieces yet.')+'</p><p class="fine">'+T('Les pièces que tu passes apparaissent ici pendant 30 jours.','Pieces you skip appear here for 30 days.')+'</p></div>'
+}
+function swipePassedFill(){
+  const list=$('#sw-passed-list');
+  if(!list)return;
+  api('swipe/passed').then(d=>{
+    const items=(d&&d.items)||[];
+    if(swipeState)swipeState.passed={at:Date.now(),items};
+    if(!list.isConnected)return;
+    if(!items.length){list.innerHTML=swipePassedEmpty();return}
+    list.innerHTML=items.map(swipePassedRow).join('');
+    const sub=$('#sw-passed-sub');
+    const gone=items.filter(x=>x.status!=='available').length,left=items.length-gone;
+    if(sub)sub.textContent=gone
+      ?T(items.length+' pièces passées · '+left+' encore disponible'+(left>1?'s':''),items.length+' skipped · '+left+' still available')
+      :T(items.length+(items.length>1?' pièces passées · récupère celles que tu veux revoir':' pièce passée · récupère-la si tu veux la revoir'),items.length+' skipped '+(items.length>1?'pieces':'piece'));
+  }).catch(()=>{
+    if(list.isConnected)list.innerHTML='<p class="sw-passed-note">'+T('Impossible de charger tes pièces passées pour le moment.','Could not load your skipped pieces right now.')+'</p>'
+  })
+}
+function swipePassedRow(it){
+  const gone=it.status!=='available';
+  const d=swipeDist(it);
+  const meta=[T('Taille','Size')+' '+sizeLabel(it.size),it.shop_name,d].filter(Boolean).join(' · ');
+  return '<article class="sw-passed-row'+(gone?' gone':'')+'" data-id="'+esc(it.id)+'">'
+    +'<span class="sw-passed-ph">'+(it.photos&&it.photos[0]?'<img src="'+esc(it.photos[0])+'" alt="" loading="lazy" decoding="async">':ic('hanger'))+'</span>'
+    +'<div class="sw-passed-txt"><strong>'+esc(it.title)+'</strong><span class="sw-passed-meta">'+esc(meta)+'</span><span class="sw-passed-price">'+euro(it.price)+'</span></div>'
+    +(gone?'<span class="sw-passed-gone">'+badge(it.status)+'</span>':'<button type="button" class="btn small sw-passed-act" data-sw="recover" data-id="'+esc(it.id)+'">'+T('Récupérer','Get back')+'</button>')
+  +'</article>';
+}
+function swipePassedMsg(msg){
+  const list=$('#sw-passed-list');
+  if(!list)return;
+  let p=$('#sw-passed-msg');
+  if(!p){p=document.createElement('p');p.id='sw-passed-msg';p.className='sw-passed-msg';p.setAttribute('role','status');list.insertBefore(p,list.firstChild)}
+  p.textContent=msg;
+  clearTimeout(p._t);
+  p._t=setTimeout(()=>{if(p.isConnected)p.remove()},6000);
+}
+async function swipeRecover(id,btn){
+  const st=swipeState;
+  if(!id)return;
+  if(btn){btn.disabled=true;btn.textContent=T('Un instant…','One moment…')}
+  let r;
+  try{r=await api('swipe','POST',{item:id,action:'recover'})}
+  catch(e){
+    const row=btn&&btn.closest('.sw-passed-row');
+    if(/plus disponible/.test(e.message||'')){
+      if(row){row.classList.add('gone');const b=row.querySelector('.sw-passed-act');if(b)b.outerHTML='<span class="sw-passed-gone">'+badge('sold')+'</span>'}
+      swipePassedMsg(T('Cette pièce vient d’être vendue : elle ne peut plus revenir dans le paquet.','That piece has just sold: it can no longer come back in the deck.'));
+    }else{
+      if(btn){btn.disabled=false;btn.textContent=T('Récupérer','Get back')}
+      swipePassedMsg(T('Impossible de la récupérer pour le moment. Réessaie dans un instant.','Could not get it back right now. Try again in a moment.'));
+    }
+    return
+  }
+  const item=(r&&r.item)||((st&&st.passed&&st.passed.items.find(x=>x.id===id))||null);
+  if(st&&st.passed)st.passed.items=st.passed.items.filter(x=>x.id!==id);
+  const row=btn&&btn.closest('.sw-passed-row');
+  if(row){row.classList.add('out');setTimeout(()=>row.remove(),200)}
+  if(document.querySelectorAll('#sw-passed-list .sw-passed-row').length<2)setTimeout(()=>{const l=$('#sw-passed-list');if(l&&l.isConnected&&!l.querySelector('.sw-passed-row'))l.innerHTML=swipePassedEmpty()},260);
+  swipePassedClose();
+  if(!item||!st)return;
+  st.items=st.items.filter(x=>x.id!==item.id);
+  const at=Math.min(st.i,st.items.length);
+  st.items.splice(at,0,item);
+  st.i=at;
+  const acts=$('#sw-actions');if(acts)acts.hidden=false;
+  const hint=$('#sw-hint');if(hint)hint.hidden=at>0;
+  swipeRepaint();
+  swipeToast(T('La pièce est revenue dans le paquet','The piece is back in the deck'),null,true);
 }
 function swipeWiden(){
   const st=swipeState;
@@ -884,6 +996,7 @@ function swipeBind(){
   const onDown=e=>{
     if(settling||lpOn)return;
     if(e.pointerType==='mouse'&&e.button>0)return;
+    if(e.target&&e.target.closest&&e.target.closest('button,a,input,select,textarea,[data-sw]'))return;
     if($('#sw-intro')&&!$('#sw-intro').hidden)return;
     const d=deck();if(!d)return;
     pid=e.pointerId;axis='';dx=dy=0;
@@ -966,11 +1079,19 @@ function swipeBind(){
     if(act==='widen'){swipeWiden();return}
     if(act==='retry'){swipeCache=null;swipeMode();return}
     if(act==='intro-ok'){swipeIntroDone();return}
+    if(act==='passed'){swipePassedOpen();return}
+    if(act==='passed-close'){swipePassedClose();return}
+    if(act==='recover'){swipeRecover(b.dataset.id,b);return}
   });
   const onKey=e=>{
     if(active!=='swipe')return;
     const t=e.target;
     if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable=true]'))return;
+    const sheet=$('#sw-passed');
+    if(sheet&&!sheet.hidden){
+      if(e.key==='Escape'){e.preventDefault();swipePassedClose()}
+      return
+    }
     const intro=$('#sw-intro');
     if(intro&&!intro.hidden){
       if(e.key==='Escape'){e.preventDefault();swipeIntroDone()}
